@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyPortfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0f172a;--card-bg:rgba(30,41,59,0.7);--border:0.5px solid rgba(255,255,255,0.08);
+  --text:#f8fafc;--muted:#64748b;--accent:#a855f7;--accent2:#6366f1;
+  --danger:#ef4444;--success:#22c55e;
+}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* PAGES */
+.page{display:none;min-height:100vh;}
+.page.active{display:block;}
+
+/* ========== LOGIN PAGE ========== */
+#page-login{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.login-box{width:100%;max-width:380px;}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo h1{font-size:26px;font-weight:700;background:linear-gradient(135deg,#6366f1,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.login-logo p{font-size:13px;color:var(--muted);margin-top:6px;}
+.login-card{background:var(--card-bg);border:var(--border);border-radius:20px;padding:28px;}
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:500;}
+.form-group input{width:100%;background:rgba(15,23,42,0.8);border:0.5px solid rgba(255,255,255,0.12);border-radius:10px;padding:12px 14px;color:var(--text);font-size:14px;font-family:'Poppins',sans-serif;outline:none;transition:border-color .2s;}
+.form-group input:focus{border-color:var(--accent);}
+.form-group input::placeholder{color:var(--muted);}
+.btn-primary{width:100%;padding:13px;background:linear-gradient(135deg,#6366f1,#a855f7);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:600;font-family:'Poppins',sans-serif;cursor:pointer;transition:opacity .2s;}
+.btn-primary:hover{opacity:0.85;}
+.login-switch{text-align:center;margin-top:16px;font-size:12px;color:var(--muted);}
+.login-switch a{color:var(--accent);cursor:pointer;text-decoration:none;}
+.error-msg{color:var(--danger);font-size:12px;margin-top:6px;display:none;}
+.divider{text-align:center;color:var(--muted);font-size:12px;margin:16px 0;position:relative;}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:40%;height:0.5px;background:rgba(255,255,255,0.08);}
+.divider::before{left:0;} .divider::after{right:0;}
+
+/* ========== APP SHELL ========== */
+#app{display:none;padding-bottom:72px;}
+#app.active{display:block;}
+
+/* HEADER */
+.app-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:rgba(15,23,42,0.92);border-bottom:var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(10px);}
+.greeting h2{font-size:15px;font-weight:500;}
+.greeting span{color:var(--accent);}
+.greeting p{font-size:12px;color:var(--muted);margin-top:2px;}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#a855f7);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#fff;cursor:pointer;flex-shrink:0;}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:rgba(15,23,42,0.97);border-top:var(--border);display:flex;justify-content:space-around;padding:10px 0 14px;z-index:200;backdrop-filter:blur(10px);}
+.nav-item{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-family:'Poppins',sans-serif;cursor:pointer;padding:0 12px;transition:color .2s;}
+.nav-item.active,.nav-item:hover{color:var(--accent);}
+.nav-item svg{display:block;}
+
+/* INNER PAGES */
+.inner-page{display:none;padding:20px;max-width:680px;margin:0 auto;}
+.inner-page.active{display:block;}
+
+/* ========== DASHBOARD ========== */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px;}
+.stat-card{background:var(--card-bg);border:var(--border);border-radius:14px;padding:14px 10px;text-align:center;transition:border-color .2s,transform .2s;cursor:default;}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-3px);}
+.stat-card svg{display:block;margin:0 auto 8px;}
+.stat-card h3{font-size:20px;font-weight:500;margin-bottom:2px;}
+.stat-card p{font-size:11px;color:var(--muted);}
+.sec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.sec-header h3{font-size:14px;font-weight:500;}
+.sec-header a,.sec-header button.link{color:var(--accent);font-size:12px;text-decoration:none;background:none;border:none;cursor:pointer;font-family:'Poppins',sans-serif;}
+.project-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.project-card{background:var(--card-bg);border:var(--border);border-radius:16px;overflow:hidden;transition:transform .2s,border-color .2s;}
+.project-card:hover{transform:scale(1.02);border-color:rgba(168,85,247,0.4);}
+.project-thumb{height:110px;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;}
+.project-thumb .del-btn{position:absolute;top:8px;right:8px;background:rgba(239,68,68,0.2);border:none;border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .2s;}
+.project-card:hover .del-btn{opacity:1;}
+.del-btn:hover{background:rgba(239,68,68,0.5)!important;}
+.project-body{padding:12px;}
+.project-body h4{font-size:13px;font-weight:500;margin-bottom:4px;}
+.project-body p{font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5;}
+.project-body .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.tag{font-size:10px;padding:3px 8px;background:rgba(168,85,247,0.15);color:var(--accent);border-radius:6px;border:0.5px solid rgba(168,85,247,0.2);}
+.btn-sm{display:inline-block;padding:6px 14px;background:rgba(168,85,247,0.15);color:var(--accent);border-radius:8px;font-size:11px;font-weight:500;text-decoration:none;border:0.5px solid rgba(168,85,247,0.3);transition:background .2s,color .2s;cursor:pointer;font-family:'Poppins',sans-serif;}
+.btn-sm:hover{background:var(--accent);color:#fff;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-state svg{margin:0 auto 12px;display:block;opacity:0.4;}
+.empty-state p{font-size:13px;}
+
+/* ========== TAMBAH PROYEK MODAL ========== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:#1e293b;border-radius:20px 20px 0 0;padding:24px 20px;width:100%;max-width:680px;border:var(--border);border-bottom:none;animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.modal-header h3{font-size:16px;font-weight:600;}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;}
+.modal-close:hover{color:var(--text);}
+.mform-group{margin-bottom:16px;}
+.mform-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+.mform-group input,.mform-group textarea,.mform-group select{width:100%;background:rgba(15,23,42,0.8);border:0.5px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13px;font-family:'Poppins',sans-serif;outline:none;transition:border-color .2s;resize:none;}
+.mform-group input:focus,.mform-group textarea:focus,.mform-group select:focus{border-color:var(--accent);}
+.mform-group select option{background:#1e293b;}
+.icon-picker{display:flex;gap:10px;flex-wrap:wrap;}
+.icon-opt{width:44px;height:44px;background:rgba(15,23,42,0.6);border:0.5px solid rgba(255,255,255,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;transition:border-color .2s;}
+.icon-opt.selected{border-color:var(--accent);background:rgba(168,85,247,0.15);}
+
+/* ========== JELAJAH ========== */
+.search-bar{display:flex;gap:10px;margin-bottom:20px;}
+.search-bar input{flex:1;background:var(--card-bg);border:var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-size:13px;font-family:'Poppins',sans-serif;outline:none;}
+.search-bar input:focus{border-color:var(--accent);}
+.search-bar input::placeholder{color:var(--muted);}
+.filter-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.chip{padding:6px 14px;border-radius:20px;font-size:11px;font-weight:500;border:0.5px solid rgba(255,255,255,0.1);background:var(--card-bg);color:var(--muted);cursor:pointer;transition:.2s;white-space:nowrap;}
+.chip.active{background:rgba(168,85,247,0.2);border-color:var(--accent);color:var(--accent);}
+.explore-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+
+/* ========== PROFIL ========== */
+.profile-hero{text-align:center;padding:28px 20px 20px;}
+.profile-avatar-big{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#a855f7);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:600;color:#fff;margin:0 auto 12px;cursor:pointer;position:relative;}
+.profile-avatar-big::after{content:'Edit';position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.5);border-radius:0 0 40px 40px;font-size:9px;font-weight:500;padding:3px 0;opacity:0;transition:opacity .2s;}
+.profile-avatar-big:hover::after{opacity:1;}
+.profile-hero h2{font-size:18px;font-weight:600;margin-bottom:4px;}
+.profile-hero p{font-size:13px;color:var(--muted);}
+.profile-stats{display:flex;justify-content:center;gap:32px;margin:20px 0;padding:16px;background:var(--card-bg);border-radius:16px;border:var(--border);}
+.profile-stat{text-align:center;}
+.profile-stat h3{font-size:18px;font-weight:600;}
+.profile-stat p{font-size:11px;color:var(--muted);}
+.profile-section{margin-bottom:20px;}
+.profile-section h3{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;}
+.profile-item{display:flex;align-items:center;gap:14px;padding:14px;background:var(--card-bg);border:var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:border-color .2s;}
+.profile-item:hover{border-color:rgba(168,85,247,0.3);}
+.profile-item-icon{width:36px;height:36px;border-radius:10px;background:rgba(168,85,247,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.profile-item-text{flex:1;}
+.profile-item-text h4{font-size:13px;font-weight:500;}
+.profile-item-text p{font-size:11px;color:var(--muted);margin-top:2px;}
+.profile-item-arrow{color:var(--muted);}
+.btn-logout{width:100%;padding:13px;background:rgba(239,68,68,0.1);border:0.5px solid rgba(239,68,68,0.3);border-radius:12px;color:#ef4444;font-size:13px;font-weight:500;font-family:'Poppins',sans-serif;cursor:pointer;transition:.2s;margin-top:8px;}
+.btn-logout:hover{background:rgba(239,68,68,0.2);}
+
+/* EDIT PROFIL MODAL */
+.modal-center{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.modal-center.open{display:flex;}
+.modal-box{background:#1e293b;border-radius:20px;padding:24px 20px;width:100%;max-width:400px;border:var(--border);}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e293b;border:var(--border);border-radius:10px;padding:10px 18px;font-size:13px;z-index:999;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.success{border-color:rgba(34,197,94,0.4);color:var(--success);}
+.toast.error{border-color:rgba(239,68,68,0.4);color:var(--danger);}
+
+/* DETAIL MODAL */
+.detail-thumb{height:160px;display:flex;align-items:center;justify-content:center;font-size:56px;background:#0f172a;border-radius:12px;margin-bottom:16px;}
+.detail-title{font-size:18px;font-weight:600;margin-bottom:6px;}
+.detail-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:14px;}
+.detail-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.detail-link{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;background:linear-gradient(135deg,#6366f1,#a855f7);border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:500;cursor:pointer;font-family:'Poppins',sans-serif;text-decoration:none;}
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN PAGE ========== -->
+<div id="page-login" class="page active">
+  <div class="login-box">
+    <div class="login-logo">
+      <h1>MyPortfolio</h1>
+      <p>Showcase your work to the world</p>
+    </div>
+    <div class="login-card">
+      <!-- LOGIN FORM -->
+      <div id="form-login">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="login-username" placeholder="Masukkan username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Masukkan password">
+          <div class="error-msg" id="login-error">Username atau password salah.</div>
+        </div>
+        <button class="btn-primary" onclick="doLogin()">Masuk</button>
+        <div class="login-switch">Belum punya akun? <a onclick="switchForm('register')">Daftar sekarang</a></div>
+      </div>
+      <!-- REGISTER FORM -->
+      <div id="form-register" style="display:none;">
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" id="reg-name" placeholder="Nama kamu">
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="reg-username" placeholder="Pilih username unik">
+          <div class="error-msg" id="reg-error">Username sudah dipakai.</div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="Buat password">
+        </div>
+        <div class="form-group">
+          <label>Bio (opsional)</label>
+          <input type="text" id="reg-bio" placeholder="Frontend Dev · Designer · etc">
+        </div>
+        <button class="btn-primary" onclick="doRegister()">Buat Akun</button>
+        <div class="login-switch">Sudah punya akun? <a onclick="switchForm('login')">Masuk</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== APP SHELL ========== -->
+<div id="app">
+  <header class="app-header">
+    <div class="greeting">
+      <h2>Halo, <span id="display-name">User</span></h2>
+      <p id="display-sub">Selamat datang kembali</p>
+    </div>
+    <div class="avatar" id="header-avatar" onclick="goTab('profil')">U</div>
+  </header>
+
+  <!-- DASHBOARD TAB -->
+  <div id="tab-dashboard" class="inner-page active">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <h3 id="stat-views">0</h3><p>Total Views</p>
+      </div>
+      <div class="stat-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <h3 id="stat-likes">0</h3><p>Likes</p>
+      </div>
+      <div class="stat-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <h3 id="stat-projects">0</h3><p>Proyek</p>
+      </div>
+      <div class="stat-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <h3 id="stat-rating">-</h3><p>Rating</p>
+      </div>
+    </div>
+    <div class="sec-header">
+      <h3>Proyek Terbaru</h3>
+      <button class="link" onclick="openAddModal()">+ Tambah</button>
+    </div>
+    <div id="project-list" class="project-grid"></div>
+  </div>
+
+  <!-- JELAJAH TAB -->
+  <div id="tab-jelajah" class="inner-page">
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Cari proyek..." oninput="renderExplore()">
+    </div>
+    <div class="filter-chips" id="filter-chips"></div>
+    <div id="explore-list" class="explore-grid"></div>
+  </div>
+
+  <!-- PROFIL TAB -->
+  <div id="tab-profil" class="inner-page">
+    <div class="profile-hero">
+      <div class="profile-avatar-big" id="profile-avatar-big" onclick="openEditProfile()">U</div>
+      <h2 id="profile-name">Pengguna</h2>
+      <p id="profile-bio">Belum ada bio</p>
+    </div>
+    <div class="profile-stats">
+      <div class="profile-stat"><h3 id="ps-projects">0</h3><p>Proyek</p></div>
+      <div class="profile-stat"><h3 id="ps-views">0</h3><p>Views</p></div>
+      <div class="profile-stat"><h3 id="ps-likes">0</h3><p>Likes</p></div>
+    </div>
+    <div class="profile-section">
+      <h3>Akun</h3>
+      <div class="profile-item" onclick="openEditProfile()">
+        <div class="profile-item-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="profile-item-text"><h4>Edit Profil</h4><p>Nama, bio, username</p></div>
+        <svg class="profile-item-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="profile-item" onclick="openChangePass()">
+        <div class="profile-item-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="profile-item-text"><h4>Ubah Password</h4><p>Keamanan akun</p></div>
+        <svg class="profile-item-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="doLogout()">Keluar dari Akun</button>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-dashboard" onclick="goTab('dashboard')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Beranda
+    </button>
+    <button class="nav-item" id="nav-jelajah" onclick="goTab('jelajah')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Jelajah
+    </button>
+    <button class="nav-item" id="nav-tambah" onclick="openAddModal()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Buat
+    </button>
+    <button class="nav-item" id="nav-profil" onclick="goTab('profil')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profil
+    </button>
+  </nav>
+</div>
+
+<!-- ========== MODAL TAMBAH PROYEK ========== -->
+<div class="modal-overlay" id="modal-add" onclick="closeModalAdd(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Tambah Proyek</h3>
+      <button class="modal-close" onclick="closeAddModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mform-group">
+      <label>Nama Proyek</label>
+      <input type="text" id="add-title" placeholder="Nama proyek kamu">
+    </div>
+    <div class="mform-group">
+      <label>Deskripsi</label>
+      <textarea id="add-desc" rows="3" placeholder="Ceritakan proyekmu..."></textarea>
+    </div>
+    <div class="mform-group">
+      <label>Kategori</label>
+      <select id="add-category">
+        <option value="Web">Web Development</option>
+        <option value="Mobile">Mobile App</option>
+        <option value="UI/UX">UI/UX Design</option>
+        <option value="Data">Data & Analytics</option>
+        <option value="Foto">Fotografi</option>
+        <option value="Lainnya">Lainnya</option>
+      </select>
+    </div>
+    <div class="mform-group">
+      <label>Tags (pisah dengan koma)</label>
+      <input type="text" id="add-tags" placeholder="React, Figma, Python...">
+    </div>
+    <div class="mform-group">
+      <label>Ikon Proyek</label>
+      <div class="icon-picker" id="icon-picker"></div>
+    </div>
+    <div class="mform-group">
+      <label>Link Proyek (opsional)</label>
+      <input type="url" id="add-link" placeholder="https://...">
+    </div>
+    <button class="btn-primary" onclick="saveProject()" style="margin-top:4px;">Simpan Proyek</button>
+  </div>
+</div>
+
+<!-- MODAL DETAIL PROYEK -->
+<div class="modal-overlay" id="modal-detail" onclick="closeModalDetail(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Detail Proyek</h3>
+      <button class="modal-close" onclick="closeDetailModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<!-- MODAL EDIT PROFIL -->
+<div class="modal-center" id="modal-edit-profile" onclick="closeEditProfileModal(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Edit Profil</h3>
+      <button class="modal-close" onclick="closeEditProfile()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mform-group"><label>Nama Lengkap</label><input type="text" id="edit-name" placeholder="Nama kamu"></div>
+    <div class="mform-group"><label>Username</label><input type="text" id="edit-username" placeholder="Username"></div>
+    <div class="mform-group"><label>Bio</label><input type="text" id="edit-bio" placeholder="Frontend Dev · Designer..."></div>
+    <button class="btn-primary" onclick="saveEditProfile()">Simpan</button>
+  </div>
+</div>
+
+<!-- MODAL GANTI PASSWORD -->
+<div class="modal-center" id="modal-change-pass" onclick="closeChangePassModal(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Ubah Password</h3>
+      <button class="modal-close" onclick="closeChangePass()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mform-group"><label>Password Lama</label><input type="password" id="pass-old" placeholder="Password sekarang"></div>
+    <div class="mform-group"><label>Password Baru</label><input type="password" id="pass-new" placeholder="Password baru"></div>
+    <div class="mform-group"><label>Konfirmasi Password</label><input type="password" id="pass-confirm" placeholder="Ulangi password baru"></div>
+    <div class="error-msg" id="pass-error" style="display:block;margin-bottom:10px;"></div>
+    <button class="btn-primary" onclick="saveChangePass()">Simpan</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== DATA & STATE ==========
+const ICONS = ['💻','📱','📊','📷','🎨','🚀','🛠️','🌐','🎯','📝','⚡','🔥'];
+let currentUser = null;
+let selectedIcon = '💻';
+
+function getUsers(){ try{return JSON.parse(localStorage.getItem('mp_users')||'[]');}catch(e){return[];} }
+function saveUsers(u){ localStorage.setItem('mp_users', JSON.stringify(u)); }
+function getProjects(){ try{return JSON.parse(localStorage.getItem('mp_projects')||'[]');}catch(e){return[];} }
+function saveProjects(p){ localStorage.setItem('mp_projects', JSON.stringify(p)); }
+function setSession(u){ localStorage.setItem('mp_session', JSON.stringify(u)); currentUser=u; }
+function getSession(){ try{return JSON.parse(localStorage.getItem('mp_session'));}catch(e){return null;} }
+function clearSession(){ localStorage.removeItem('mp_session'); currentUser=null; }
+
+function myProjects(){ return getProjects().filter(p=>p.owner===currentUser.username); }
+function totalLikes(){ return myProjects().reduce((a,p)=>a+(p.likes||0),0); }
+function totalViews(){ return myProjects().reduce((a,p)=>a+(p.views||0),0); }
+
+// ========== INIT ==========
+window.onload = function(){
+  const s = getSession();
+  if(s){ currentUser=s; showApp(); }
+  buildIconPicker();
+  buildFilterChips();
+};
+
+// ========== AUTH ==========
+function switchForm(t){
+  document.getElementById('form-login').style.display = t==='login'?'block':'none';
+  document.getElementById('form-register').style.display = t==='register'?'block':'none';
+  document.getElementById('login-error').style.display='none';
+  document.getElementById('reg-error').style.display='none';
+}
+
+function doLogin(){
+  const u=document.getElementById('login-username').value.trim();
+  const p=document.getElementById('login-password').value;
+  const err=document.getElementById('login-error');
+  if(!u||!p){err.innerText='Isi semua field.';err.style.display='block';return;}
+  const users=getUsers();
+  const found=users.find(x=>x.username===u && x.password===p);
+  if(!found){err.style.display='block';return;}
+  err.style.display='none';
+  setSession(found);
+  showApp();
+}
+
+function doRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const u=document.getElementById('reg-username').value.trim();
+  const p=document.getElementById('reg-password').value;
+  const bio=document.getElementById('reg-bio').value.trim();
+  const err=document.getElementById('reg-error');
+  if(!name||!u||!p){err.innerText='Isi semua field wajib.';err.style.display='block';return;}
+  const users=getUsers();
+  if(users.find(x=>x.username===u)){err.innerText='Username sudah dipakai.';err.style.display='block';return;}
+  const newUser={username:u,name:name,password:p,bio:bio||'Pengguna MyPortfolio'};
+  users.push(newUser);
+  saveUsers(users);
+  setSession(newUser);
+  showApp();
+}
+
+function doLogout(){
+  clearSession();
+  document.getElementById('app').style.display='none';
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('page-login').classList.add('active');
+  document.getElementById('page-login').style.display='flex';
+  switchForm('login');
+}
+
+// ========== APP SHOW ==========
+function showApp(){
+  document.getElementById('page-login').classList.remove('active');
+  document.getElementById('page-login').style.display='none';
+  const app=document.getElementById('app');
+  app.style.display='block';
+  refreshUI();
+  goTab('dashboard');
+}
+
+function refreshUI(){
+  const u=currentUser;
+  document.getElementById('display-name').innerText=u.name||u.username;
+  document.getElementById('display-sub').innerText='Selamat datang kembali!';
+  document.getElementById('header-avatar').innerText=(u.name||u.username).charAt(0).toUpperCase();
+  document.getElementById('profile-avatar-big').innerText=(u.name||u.username).charAt(0).toUpperCase();
+  document.getElementById('profile-name').innerText=u.name||u.username;
+  document.getElementById('profile-bio').innerText=u.bio||'Belum ada bio';
+  const mp=myProjects();
+  const views=totalViews(), likes=totalLikes();
+  document.getElementById('stat-projects').innerText=mp.length;
+  document.getElementById('stat-views').innerText=views>=1000?(views/1000).toFixed(1)+'k':views;
+  document.getElementById('stat-likes').innerText=likes;
+  document.getElementById('stat-rating').innerText=mp.length?'4.9':'-';
+  document.getElementById('ps-projects').innerText=mp.length;
+  document.getElementById('ps-views').innerText=views>=1000?(views/1000).toFixed(1)+'k':views;
+  document.getElementById('ps-likes').innerText=likes;
+  renderProjects();
+  renderExplore();
+}
+
+// ========== TABS ==========
+function goTab(t){
+  ['dashboard','jelajah','profil'].forEach(id=>{
+    document.getElementById('tab-'+id).classList.remove('active');
+    const nav=document.getElementById('nav-'+id);
+    if(nav) nav.classList.remove('active');
+  });
+  document.getElementById('tab-'+t).classList.add('active');
+  const nav=document.getElementById('nav-'+t);
+  if(nav) nav.classList.add('active');
+  if(t==='profil') refreshUI();
+}
+
+// ========== PROJECTS ==========
+const THUMB_COLORS=['#1a1040','#0d2035','#102030','#1a2010','#201010','#10102a'];
+function renderProjects(){
+  const list=document.getElementById('project-list');
+  const mp=myProjects();
+  if(!mp.length){
+    list.innerHTML=`<div class="empty-state" style="grid-column:1/-1">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <p>Belum ada proyek. Yuk tambahkan!</p></div>`;
+    return;
+  }
+  list.innerHTML=mp.slice().reverse().map((p,i)=>{
+    const tags=(p.tags||[]).slice(0,2).map(t=>`<span class="tag">${t}</span>`).join('');
+    const idx=mp.length-1-i;
+    return `<div class="project-card">
+      <div class="project-thumb" style="background:${THUMB_COLORS[idx%THUMB_COLORS.length]}">
+        <span style="font-size:36px">${p.icon||'💻'}</span>
+        <button class="del-btn" onclick="deleteProject('${p.id}',event)" title="Hapus">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6m4-6v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+      <div class="project-body">
+        <h4>${p.title}</h4>
+        <p>${p.desc||'Tidak ada deskripsi.'}</p>
+        <div class="tags">${tags}</div>
+        <button class="btn-sm" onclick="openDetail('${p.id}')">Detail</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteProject(id,e){
+  e.stopPropagation();
+  let projects=getProjects();
+  projects=projects.filter(p=>p.id!==id);
+  saveProjects(projects);
+  refreshUI();
+  showToast('Proyek dihapus.','error');
+}
+
+function openDetail(id){
+  const p=getProjects().find(x=>x.id===id);
+  if(!p) return;
+  p.views=(p.views||0)+1;
+  const all=getProjects().map(x=>x.id===id?p:x);
+  saveProjects(all);
+  const tags=(p.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+  const link=p.link?`<a href="${p.link}" target="_blank" class="detail-link">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    Buka Link</a>`:'';
+  const liked=p.likedBy&&p.likedBy.includes(currentUser.username);
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-thumb">${p.icon||'💻'}</div>
+    <div class="detail-title">${p.title}</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">${p.category||''} · ${p.owner}</div>
+    <div class="detail-desc">${p.desc||'Tidak ada deskripsi.'}</div>
+    <div class="detail-tags">${tags}</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;">
+      <button onclick="toggleLike('${p.id}')" style="background:${liked?'rgba(168,85,247,0.2)':'rgba(255,255,255,0.05)'};border:0.5px solid ${liked?'var(--accent)':'rgba(255,255,255,0.1)'};border-radius:8px;padding:8px 14px;color:${liked?'var(--accent)':'var(--muted)'};cursor:pointer;font-size:12px;font-family:'Poppins',sans-serif;display:flex;align-items:center;gap:6px;" id="like-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="${liked?'#a855f7':'none'}" stroke="${liked?'#a855f7':'currentColor'}" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span id="like-count">${p.likes||0}</span>
+      </button>
+      <span style="font-size:11px;color:var(--muted)">${p.views||0} views</span>
+    </div>
+    ${link}`;
+  document.getElementById('modal-detail').classList.add('open');
+}
+
+function toggleLike(id){
+  let projects=getProjects();
+  const p=projects.find(x=>x.id===id);
+  if(!p) return;
+  if(!p.likedBy) p.likedBy=[];
+  const idx=p.likedBy.indexOf(currentUser.username);
+  if(idx>-1){p.likedBy.splice(idx,1);p.likes=Math.max(0,(p.likes||1)-1);}
+  else{p.likedBy.push(currentUser.username);p.likes=(p.likes||0)+1;}
+  saveProjects(projects);
+  openDetail(id);
+}
+
+function closeDetailModal(){ document.getElementById('modal-detail').classList.remove('open'); refreshUI(); }
+function closeModalDetail(e){ if(e.target===document.getElementById('modal-detail')) closeDetailModal(); }
+
+// ========== ADD PROJECT ==========
+function buildIconPicker(){
+  const el=document.getElementById('icon-picker');
+  if(!el) return;
+  el.innerHTML=ICONS.map((ic,i)=>`<div class="icon-opt${i===0?' selected':''}" onclick="selectIcon('${ic}',this)">${ic}</div>`).join('');
+}
+function selectIcon(ic,el){
+  selectedIcon=ic;
+  document.querySelectorAll('.icon-opt').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function openAddModal(){
+  document.getElementById('add-title').value='';
+  document.getElementById('add-desc').value='';
+  document.getElementById('add-tags').value='';
+  document.getElementById('add-link').value='';
+  selectedIcon='💻';
+  buildIconPicker();
+  document.getElementById('modal-add').classList.add('open');
+}
+function closeAddModal(){ document.getElementById('modal-add').classList.remove('open'); }
+function closeModalAdd(e){ if(e.target===document.getElementById('modal-add')) closeAddModal(); }
+function saveProject(){
+  const title=document.getElementById('add-title').value.trim();
+  if(!title){showToast('Nama proyek wajib diisi!','error');return;}
+  const tags=document.getElementById('add-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const p={
+    id:'p_'+Date.now(),owner:currentUser.username,
+    title,desc:document.getElementById('add-desc').value.trim(),
+    category:document.getElementById('add-category').value,
+    tags,icon:selectedIcon,
+    link:document.getElementById('add-link').value.trim(),
+    views:Math.floor(Math.random()*50)+5,
+    likes:Math.floor(Math.random()*10),
+    likedBy:[],
+    createdAt:Date.now()
+  };
+  const projects=getProjects();
+  projects.push(p);
+  saveProjects(projects);
+  closeAddModal();
+  refreshUI();
+  showToast('Proyek berhasil ditambahkan!','success');
+}
+
+// ========== EXPLORE ==========
+const ALL_CATEGORIES=['Semua','Web','Mobile','UI/UX','Data','Foto','Lainnya'];
+let activeFilter='Semua';
+function buildFilterChips(){
+  const el=document.getElementById('filter-chips');
+  if(!el) return;
+  el.innerHTML=ALL_CATEGORIES.map(c=>`<div class="chip${c==='Semua'?' active':''}" onclick="setFilter('${c}')">${c}</div>`).join('');
+}
+function setFilter(c){
+  activeFilter=c;
+  document.querySelectorAll('.chip').forEach(el=>el.classList.toggle('active',el.innerText===c));
+  renderExplore();
+}
+function renderExplore(){
+  const q=(document.getElementById('search-input')||{value:''}).value.toLowerCase();
+  let projects=getProjects();
+  if(activeFilter!=='Semua') projects=projects.filter(p=>p.category===activeFilter);
+  if(q) projects=projects.filter(p=>p.title.toLowerCase().includes(q)||(p.desc||'').toLowerCase().includes(q)||(p.tags||[]).some(t=>t.toLowerCase().includes(q)));
+  const el=document.getElementById('explore-list');
+  if(!el) return;
+  if(!projects.length){
+    el.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>Tidak ada proyek ditemukan.</p></div>`;
+    return;
+  }
+  el.innerHTML=projects.slice().reverse().map(p=>{
+    const tags=(p.tags||[]).slice(0,2).map(t=>`<span class="tag">${t}</span>`).join('');
+    return `<div class="project-card" onclick="openDetail('${p.id}')">
+      <div class="project-thumb" style="background:#1a1040">${p.icon||'💻'}</div>
+      <div class="project-body">
+        <h4>${p.title}</h4>
+        <p>${p.desc||'Tidak ada deskripsi.'}</p>
+        <div class="tags">${tags}</div>
+        <div style="display:flex;gap:10px;font-size:11px;color:var(--muted)">
+          <span>👁 ${p.views||0}</span><span>♥ ${p.likes||0}</span>
+          <span style="color:var(--accent)">${p.owner}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ========== PROFIL ==========
+function openEditProfile(){
+  document.getElementById('edit-name').value=currentUser.name||'';
+  document.getElementById('edit-username').value=currentUser.username||'';
+  document.getElementById('edit-bio').value=currentUser.bio||'';
+  document.getElementById('modal-edit-profile').classList.add('open');
+}
+function closeEditProfile(){ document.getElementById('modal-edit-profile').classList.remove('open'); }
+function closeEditProfileModal(e){ if(e.target===document.getElementById('modal-edit-profile')) closeEditProfile(); }
+function saveEditProfile(){
+  const name=document.getElementById('edit-name').value.trim();
+  const username=document.getElementById('edit-username').value.trim();
+  const bio=document.getElementById('edit-bio').value.trim();
+  if(!name||!username){showToast('Nama dan username wajib diisi!','error');return;}
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.username===currentUser.username);
+  const oldUsername=currentUser.username;
+  if(username!==oldUsername && users.find(u=>u.username===username)){showToast('Username sudah dipakai!','error');return;}
+  currentUser={...currentUser,name,username,bio};
+  users[idx]=currentUser;
+  saveUsers(users);
+  if(username!==oldUsername){
+    let projects=getProjects();
+    projects=projects.map(p=>p.owner===oldUsername?{...p,owner:username}:p);
+    saveProjects(projects);
+  }
+  setSession(currentUser);
+  closeEditProfile();
+  refreshUI();
+  showToast('Profil berhasil diperbarui!','success');
+}
+
+function openChangePass(){ document.getElementById('modal-change-pass').classList.add('open'); document.getElementById('pass-error').innerText=''; }
+function closeChangePass(){ document.getElementById('modal-change-pass').classList.remove('open'); }
+function closeChangePassModal(e){ if(e.target===document.getElementById('modal-change-pass')) closeChangePass(); }
+function saveChangePass(){
+  const old=document.getElementById('pass-old').value;
+  const nw=document.getElementById('pass-new').value;
+  const cf=document.getElementById('pass-confirm').value;
+  const err=document.getElementById('pass-error');
+  if(old!==currentUser.password){err.innerText='Password lama salah.';return;}
+  if(!nw){err.innerText='Password baru tidak boleh kosong.';return;}
+  if(nw!==cf){err.innerText='Konfirmasi password tidak cocok.';return;}
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.username===currentUser.username);
+  currentUser={...currentUser,password:nw};
+  users[idx]=currentUser;
+  saveUsers(users);
+  setSession(currentUser);
+  closeChangePass();
+  showToast('Password berhasil diubah!','success');
+}
+
+// ========== TOAST ==========
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.innerText=msg;
+  t.className='toast '+type+' show';
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+</script>
+</body>
+</html>
